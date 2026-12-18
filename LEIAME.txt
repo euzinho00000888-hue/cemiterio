@@ -1,0 +1,21 @@
+Somente um cemitério bem normal — port Pocket Code -> LÖVE 2D (11.x)
+
+COMO RODAR
+- Android: instale o app "LÖVE for Android" e abra o arquivo cemiterio.love com ele.
+- PC: love cemiterio.love   (ou arraste o .love em cima do love.exe)
+
+ESTRUTURA
+- main.lua / conf.lua   entrada do LÖVE
+- engine.lua            motor que executa os scripts (variáveis, threads, cenas, toque, som, saves)
+- scenes/sN.lua         scripts de cada cena, gerados do code.xml
+- game.lua, imginfo.lua metadados (cenas, variáveis, tamanho e máscara de toque das imagens)
+- img/ e snd/           assets convertidos (webp->png, m4a->ogg), sem duplicatas
+
+SAVE
+As "variáveis do aparelho" ficam em devicevars.lua na pasta de saves do LÖVE.
+Para resetar o progresso, apague esse arquivo.
+
+OBSERVAÇÕES
+- Cenas: "Iniciar cena" e "Continuar cena" pausam a cena atual; continuar retoma de onde parou.
+- O tamanho do texto de variáveis (BASE_FONT em engine.lua) é uma aproximação do Pocket Code.
+- scenes/*.lua são gerados por tools/transpile.py; para mudar a lógica, edite o Lua ou o projeto original.
