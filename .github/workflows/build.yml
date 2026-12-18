@@ -1,0 +1,31 @@
+name: Build Windows
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Empacotar .love
+        run: zip -9 -r game.love . -x ".git/*" ".github/*" "*.love" "*.zip" "tools/*"
+
+      - name: Baixar LÖVE para Windows
+        run: |
+          curl -L -o love.zip https://github.com/love2d/love/releases/download/11.5/love-11.5-win64.zip
+          unzip -q love.zip
+          mv love-11.5-win64 win
+
+      - name: Gerar o .exe
+        run: |
+          cat win/love.exe game.love > win/cemiterio.exe
+          rm win/love.exe
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cemiterio-windows
+          path: win
