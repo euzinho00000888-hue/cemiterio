@@ -19,3 +19,10 @@ OBSERVAÇÕES
 - Cenas: "Iniciar cena" e "Continuar cena" pausam a cena atual; continuar retoma de onde parou.
 - O tamanho do texto de variáveis (BASE_FONT em engine.lua) é uma aproximação do Pocket Code.
 - scenes/*.lua são gerados por tools/transpile.py; para mudar a lógica, edite o Lua ou o projeto original.
+
+BUILD HTML5 (love.js)
+- O workflow .github/workflows/build.yml tem o job "web": empacota o .love, gera o port com love.js
+  (modo compatibilidade, 256 MB de memória — variável LOVEJS_MEMORY) e publica no GitHub Pages.
+- Ative uma vez: Settings > Pages > Source = "GitHub Actions".
+- O resultado também fica como artefato "cemiterio-web" em cada execução.
+- Na web o conf.lua é ajustado automaticamente para t.version = "11.3" (versão do love.js).

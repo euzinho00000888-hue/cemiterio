@@ -1,4 +1,4 @@
-name: Build Windows
+name: Build
 
 on:
   push:
@@ -6,7 +6,8 @@ on:
   workflow_dispatch:
 
 jobs:
-  build:
+  windows:
+    name: Build Windows
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -29,3 +30,67 @@ jobs:
         with:
           name: cemiterio-windows
           path: win
+
+  web:
+    name: Build HTML5 (love.js)
+    runs-on: ubuntu-latest
+    env:
+      # Memória do WebAssembly, em bytes (256 MB). Aumente se o jogo falhar ao carregar.
+      LOVEJS_MEMORY: "268435456"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Preparar cópia para web
+        run: |
+          mkdir stage
+          rsync -a --exclude ".git" --exclude ".github" --exclude "stage" --exclude "*.love" --exclude "*.zip" --exclude "tools" ./ stage/
+          # love.js roda LÖVE 11.3; sem isso aparece um aviso de compatibilidade (11.4 > 11.3)
+          sed -i 's/t.version = "11.4"/t.version = "11.3"/' stage/conf.lua
+          grep -n 't.version' stage/conf.lua
+
+      - name: Empacotar .love
+        run: cd stage && zip -9 -r ../game.love .
+
+      - name: Gerar port HTML5 com love.js
+        # -c = modo compatibilidade (sem SharedArrayBuffer/threads), necessário no GitHub Pages
+        run: npx --yes love.js -c -m "$LOVEJS_MEMORY" -t "Somente um cemitério bem normal" game.love web
+
+      - name: Ajustar página (canvas responsivo)
+        run: |
+          python3 - <<'PY'
+          p = "web/index.html"
+          s = open(p, encoding="utf-8").read()
+          css = "<style>html,body{margin:0;background:#000}canvas{display:block;margin:0 auto;max-width:100vw;max-height:100vh;object-fit:contain}</style>"
+          s = s.replace("</head>", css + "</head>", 1)
+          open(p, "w", encoding="utf-8").write(s)
+          PY
+          touch web/.nojekyll
+          ls -la web
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cemiterio-web
+          path: web
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+
+  deploy-pages:
+    name: Publicar no GitHub Pages
+    needs: web
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

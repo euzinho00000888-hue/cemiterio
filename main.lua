@@ -25,5 +25,6 @@ function love.mousepressed(x, y, button)
 end
 
 function love.keypressed(key)
-  if key == "escape" then love.event.quit() end
+  -- no navegador, "quit" deixaria a página travada num canvas vazio
+  if key == "escape" and love.system.getOS() ~= "Web" then love.event.quit() end
 end

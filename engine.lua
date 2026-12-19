@@ -223,7 +223,8 @@ end
 ------------------------------------------------------------------ imagens (cache com limite de memória)
 local imginfo
 local texCache, texBytes, frameNo = {}, 0, 0
-local TEX_BUDGET = 420 * 1024 * 1024
+-- No navegador (love.js) a memória é bem menor que no desktop/Android.
+local TEX_BUDGET = (love.system.getOS() == "Web" and 160 or 420) * 1024 * 1024
 
 local function getTexture(file)
   local c = texCache[file]
